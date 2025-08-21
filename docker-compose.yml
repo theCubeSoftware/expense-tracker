@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  db:
+    image: mysql:8.4
+    container_name: et_mysql
+    environment:
+      MYSQL_DATABASE: expense_tracker
+      MYSQL_USER: exp_user
+      MYSQL_PASSWORD: exp_pass
+      MYSQL_ROOT_PASSWORD: rootpass
+    ports:
+      - "3307:3306"
+    volumes:
+      - dbdata:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-pexp_pass"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    container_name: et_backend
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: expense_tracker
+      DB_USER: exp_user
+      DB_PASSWORD: exp_pass
+      CORS_ORIGINS: http://localhost:5173
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  dbdata:
